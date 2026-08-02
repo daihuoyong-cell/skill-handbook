@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Codex Skill 速查手册</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #171a23; --card2: #1d2130; --line: #2a2f42;
+    --txt: #e8eaf2; --dim: #9aa3b5; --accent: #6366f1; --accent2: #22d3ee;
+    --green: #34d399; --yellow: #fbbf24; --pink: #f472b6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--txt);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(15,17,23,.85); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line); padding: 18px 24px;
+  }
+  .header-inner { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+  h1 span { color: var(--accent2); }
+  .sub { color: var(--dim); font-size: 13px; margin-top: 4px; }
+  .search-box {
+    margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .search-box input {
+    flex: 1; min-width: 220px; padding: 11px 16px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card);
+    color: var(--txt); font-size: 14px; outline: none;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--dim); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .fbtn {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--dim); font-size: 12.5px; cursor: pointer;
+    transition: all .15s;
+  }
+  .fbtn:hover { border-color: var(--accent); color: var(--txt); }
+  .fbtn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  .cat { margin-bottom: 34px; }
+  .cat h2 {
+    font-size: 17px; margin-bottom: 14px; padding-left: 12px;
+    border-left: 4px solid var(--accent); display: flex; align-items: center; gap: 10px;
+  }
+  .cat h2 .count { font-size: 12px; color: var(--dim); font-weight: 400; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+  .card {
+    background: linear-gradient(160deg, var(--card), var(--card2));
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .card:hover {
+    transform: translateY(-2px); border-color: var(--accent);
+    box-shadow: 0 8px 28px rgba(99,102,241,.15);
+  }
+  .card h3 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .tag {
+    font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(99,102,241,.15); color: var(--accent2); border: 1px solid rgba(99,102,241,.3);
+    white-space: nowrap;
+  }
+  .card .desc { color: var(--dim); font-size: 12.5px; line-height: 1.55; margin: 9px 0; }
+  .card .use {
+    font-size: 12px; background: rgba(34,211,238,.07); border: 1px solid rgba(34,211,238,.18);
+    border-radius: 8px; padding: 8px 10px; color: #b9e6ef; line-height: 1.5;
+  }
+  .card .use b { color: var(--accent2); font-weight: 600; }
+  .card .note { font-size: 11.5px; color: var(--yellow); margin-top: 8px; opacity: .9; }
+  .empty { text-align: center; color: var(--dim); padding: 40px 0; font-size: 14px; }
+  footer {
+    text-align: center; color: var(--dim); font-size: 12px;
+    padding: 30px 20px; border-top: 1px solid var(--line);
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>⚡ WorkBuddy / Codex <span>Skill</span> 速查手册</h1>
+    <div class="sub">Skill 与模型无关，切换 WorkBuddy / Codex 都能用 ｜ 建议保存浏览器书签 ｜ 新对话里说出用途即可调度</div>
+    <div class="search-box">
+      <input id="q" type="text" placeholder="🔍 搜索：小红书 / 视频 / 调研 / 海报 ...">
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+</header>
+<main id="main"></main>
+<footer>Skill 与模型无关，切换 DeepSeek / GPT 都能用；新对话里说出用途即可调度。</footer>
+
+<script>
+const DATA = [
+  { cat: "设计（UI/UX）", name: "uiux-ui-ux-pro-max", tag: "设计", desc: "UI/UX 设计智能体主技能（生态第一 112k⭐ 作品）。", use: "“用 uiux 设计 XX 界面”" },
+  { cat: "设计（UI/UX）", name: "uiux 系列", tag: "设计", desc: "banner-design / brand / design-system / design / slides / ui-styling 共 7 个设计子技能。", use: "“设计横幅” / “做品牌规范” / “做幻灯片”" },
+  { cat: "SEO 优化", name: "seo 系列", tag: "SEO", desc: "claude-seo 全套 25 个：审计、关键词、外链、内容、本地 SEO、Schema 等。", use: "“做 XX 的 SEO 审计” / “关键词规划”" },
+  { cat: "SEO 优化", name: "seomachine-content-strategy", tag: "SEO", desc: "长文 SEO 内容策略工作站。", use: "“用 seomachine 做内容策略”" },
+  { cat: "爆款短视频", name: "viral 系列", tag: "短视频", desc: "Vyral 爆款内容 8 个：钩子、文案 CTA、Reels、Shorts、TikTok、YT 短剧。", use: "“帮我写一个 3 秒钩子” / “写短视频脚本”" },
+  { cat: "商业与产品", name: "dbs 系列", tag: "商业诊断", desc: "dontbesilent 商业诊断 30 个技能：行动、AI 检查、基准、聊天室、内容系统等。", use: "“帮我诊断 XX 生意”" },
+  { cat: "商业与产品", name: "pm-acquisition-channel-advisor", tag: "产品", desc: "产品获客渠道顾问。", use: "“帮我分析获客渠道”" },
+  { cat: "新媒体内容运营", name: "xhs-writer-skill", tag: "小红书", desc: "小红书爆款笔记生成器：主题到 9:16 卡片组/脚本一条龙。", use: "“用 xhs-writer 生成爆款笔记”" },
+  { cat: "新媒体内容运营", name: "zh-humanizer-literary", tag: "写作", desc: "中文去 AI 味 + 文采增强。", use: "“把这篇中文改得更像人写的”" },
+  { cat: "调研与信息", name: "web-access", tag: "联网", desc: "让 Agent 获得完整联网能力：三层通道 + 浏览器 CDP + 并行搜索。", use: "装后自动获得联网" },
+  { cat: "新媒体内容运营", name: "平台起号专家全家桶", tag: "起号", desc: "微信/小红书/抖音/视频号/X 五大平台合规起号、定位、选题、计划与复盘（5 个技能）。", use: "“帮我做小红书起号计划” / “规划公众号内容”" },
+  { cat: "新媒体内容运营", name: "XiaohongshuSkills", tag: "小红书", desc: "小红书自动化：自动发布图文/视频、自动评论、自动检索、多账号管理。", use: "“自动发布这篇笔记到小红书”", note: "需登录态配置" },
+  { cat: "新媒体内容运营", name: "lingzao-skill（灵造）", tag: "对标研究", desc: "小红书/抖音/公众号公开内容研究：对标账号发现、爆款筛选、账号诊断、仿写。", use: "“研究 XX 的对标账号” / “诊断我的小红书账号”" },
+  { cat: "新媒体内容运营", name: "industry-intelligence-radar", tag: "行业雷达", desc: "采集多平台内容进知识库，监控行业动态和竞品动向。", use: "“帮我监控 XX 行业的动态”" },
+  { cat: "新媒体内容运营", name: "content-enrich", tag: "内容增强", desc: "把采集的素材加工成高质量内容。", use: "“把这几篇素材整理成一篇内容”" },
+  { cat: "新媒体内容创作", name: "Auto-Redbook-Skills", tag: "小红书", desc: "撰写小红书笔记（标题+正文）、生成精美图文卡片（封面+正文卡）、可选发布。8 种排版主题。", use: "“帮我写一篇小红书笔记” / “生成图文卡片”", note: "发布需配置 XHS_COOKIE" },
+  { cat: "新媒体内容创作", name: "guizang-social-card-skill", tag: "卡片设计", desc: "小红书图文组图、Live Photo 动态卡、公众号 21:9+1:1 封面对。编辑杂志风/瑞士风，28 种版式。", use: "“把这篇文章做成小红书图文卡片” / “生成公众号封面”" },
+  { cat: "新媒体内容创作", name: "fantasy-life-force-portrait-photography", tag: "人像摄影", desc: "把游客照/生活随拍/手机废片升级为生命感人像大片；或从零生成原创人像样片与摄影提示词。", use: "“用生命感人像技能升级这张照片” / “生成一组夏日逆光人像”" },
+  { cat: "新媒体内容创作", name: "cinema-dna-21x9x3", tag: "电影镜头", desc: "把故事转译成 3 张像真实电影截图的 21:9 镜头，可追加电影海报/封面。构图、视线、色彩有完整方法论。", use: "“把『雨夜天桥分手』做成三联电影镜头” / “生成电影海报”" },
+  { cat: "新媒体内容创作", name: "huashu-design", tag: "设计", desc: "HTML 高保真原型、幻灯片、动画、可视化与专家评审。新设计先出三个方向初稿。", use: "“做个 PPT” / “做个网页原型” / “设计一张海报”", note: "新设计会先给 3 个方向让你选" },
+  { cat: "新媒体内容创作", name: "nuwa-skill", tag: "风格蒸馏", desc: "蒸馏任何人的思维方式/表达风格成 Skill；固定账号文风、提炼个人表达 DNA。", use: "“蒸馏 XX 的思维方式” / “把我的文风固定成 Skill”" },
+  { cat: "调研与采集", name: "agent-reach", tag: "全网调研", desc: "搜资料、找热点、看多平台反馈：小红书/抖音/B站/微博/知乎/Reddit/YouTube 等。", use: "“帮我调研一下 XX” / “全网搜一下大家怎么评价 XX”", note: "需配置上游工具，未配置时部分平台受限" },
+  { cat: "调研与采集", name: "mediacrawler-skill", tag: "数据采集", desc: "基于 MediaCrawler 采集平台公开内容与评论，看真实用户需求。", use: "“采集小红书上 XX 关键词的笔记和评论”", note: "需先安装 MediaCrawler 环境" },
+  { cat: "调研与采集", name: "defuddle", tag: "网页提取", desc: "把网页提取成干净 Markdown，去除广告和导航，省 token。", use: "直接发一个网页链接让它读取分析" },
+  { cat: "调研与采集", name: "markitdown", tag: "文件转换", desc: "把 PDF、Word、PPT、Excel、HTML、CSV、图片、音频等转成 Markdown。", use: "“把这个 PDF/Word/Excel 转成 Markdown 看看”" },
+  { cat: "多平台发布", name: "bilibili-upload", tag: "B站", desc: "通过 sau CLI 完成 Bilibili 登录、账号校验、视频上传。", use: "“把 XX 视频传到 B站”", note: "需安装 social-auto-upload" },
+  { cat: "多平台发布", name: "douyin-upload", tag: "抖音", desc: "抖音登录、cookie 校验、视频上传或图文发布。", use: "“把 XX 视频传到抖音”", note: "需安装 social-auto-upload" },
+  { cat: "多平台发布", name: "kuaishou-upload", tag: "快手", desc: "快手登录、cookie 校验、视频上传或图文发布。", use: "“把 XX 视频传到快手”", note: "需安装 social-auto-upload" },
+  { cat: "多平台发布", name: "xiaohongshu-upload", tag: "小红书", desc: "小红书登录、cookie 校验、视频上传或图文发布。", use: "“把 XX 笔记发布到小红书”", note: "需安装 social-auto-upload" },
+  { cat: "工具与系统", name: "playwright", tag: "浏览器", desc: "终端自动化真实浏览器：导航、填表、截图、抓数据、调试 UI。", use: "“用浏览器打开 XX 截图看看”" },
+  { cat: "工具与系统", name: "json-canvas", tag: "思维导图", desc: "创建/编辑 .canvas 文件：思维导图、流程图、节点连线。", use: "“帮我做一个思维导图”" },
+  { cat: "工具与系统", name: "obsidian-cli", tag: "Obsidian", desc: "读写 Obsidian 笔记库、搜索、管理笔记与任务。", use: "“在 Obsidian 里创建 XX 笔记”" },
+  { cat: "工具与系统", name: "obsidian-markdown", tag: "Obsidian", desc: "Obsidian 专属 Markdown：wikilink、callout、frontmatter、标签。", use: "“用 Obsidian 语法写这篇笔记”" },
+  { cat: "工具与系统", name: "obsidian-bases", tag: "Obsidian", desc: "创建 .base 数据库视图：表格/卡片、筛选、公式。", use: "“把我的笔记做成表格视图”" },
+  { cat: "工具与系统", name: "brainstorming", tag: "流程", desc: "任何创意工作前的需求探索，先明确意图再动手。", use: "自动触发（创作类任务前必走）" },
+  { cat: "工具与系统", name: "using-superpowers", tag: "流程", desc: "对话起始的 Skill 调度框架，保证工作按规范执行。", use: "自动触发" }
+];
+
+const PLUGIN = [
+  { name: "muapi-rednote-cover", cat: "生成素材", desc: "小红书风格封面图", use: "“生成小红书封面”" },
+  { name: "muapi-social-pack", cat: "生成素材", desc: "一张主图渲染成各平台尺寸", use: "“把这张图适配到所有平台”" },
+  { name: "muapi-youtube-thumbnail", cat: "生成素材", desc: "高点击率视频封面", use: "“生成视频封面”" },
+  { name: "muapi-nano-banana", cat: "生成素材", desc: "推理驱动的图片生成", use: "“用 nano-banana 生成图片”" },
+  { name: "muapi-logo-creator", cat: "生成素材", desc: "Logo 生成（几何极简）", use: "“设计一个 Logo”" },
+  { name: "muapi-logo-branding", cat: "生成素材", desc: "Logo + 完整品牌视觉", use: "“做一套品牌视觉”" },
+  { name: "muapi-ui-design", cat: "生成素材", desc: "App/网页 UI 设计", use: "“设计一个 App 界面”" },
+  { name: "muapi-cinema-director", cat: "生成素材", desc: "电影级视频生成（导演级）", use: "“生成电影感视频”" },
+  { name: "muapi-seedance-2", cat: "生成素材", desc: "Seedance 2.0 高质量视频", use: "“用 Seedance 生成视频”" },
+  { name: "muapi-product-video-ad-maker", cat: "生成素材", desc: "产品视频广告", use: "“做产品视频广告”" },
+  { name: "muapi-ugc-video-factory", cat: "生成素材", desc: "UGC 视频批量生产", use: "“批量生成 UGC 视频”" },
+  { name: "muapi-ai-clipping", cat: "生成素材", desc: "长视频剪成爆款短视频", use: "“把长视频剪成短视频”" },
+  { name: "muapi-storyboard", cat: "生成素材", desc: "视频分镜关键帧", use: "“生成视频分镜”" },
+  { name: "muapi-blog-header", cat: "生成素材", desc: "博客头图", use: "“生成博客头图”" },
+  { name: "muapi-ad-creative", cat: "生成素材", desc: "广告创意物料", use: "“生成广告创意”" },
+  { name: "muapi-brand-kit", cat: "生成素材", desc: "品牌视觉套件", use: "“做品牌套件”" },
+  { name: "muapi-brochures", cat: "生成素材", desc: "宣传册设计", use: "“做宣传册”" }
+];
+
+const CATS = ["全部", ...new Set(DATA.map(d => d.cat))];
+let activeCat = "全部";
+
+function renderFilters() {
+  const box = document.getElementById("filters");
+  box.innerHTML = "";
+  CATS.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "fbtn" + (c === activeCat ? " active" : "");
+    b.textContent = c;
+    b.onclick = () => { activeCat = c; renderFilters(); render(); };
+    box.appendChild(b);
+  });
+}
+
+function card(d, isPlugin) {
+  return `<div class="card">
+    <h3>${d.name}${d.tag ? `<span class="tag">${d.tag}</span>` : ""}${isPlugin ? `<span class="tag" style="background:rgba(34,211,238,.12)">插件</span>` : ""}</h3>
+    <div class="desc">${d.desc}</div>
+    <div class="use"><b>💬 触发：</b>${d.use}</div>
+    ${d.note ? `<div class="note">⚠️ ${d.note}</div>` : ""}
+  </div>`;
+}
+
+function render() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  let shown = 0;
+
+  CATS.filter(c => c !== "全部").forEach(cat => {
+    if (activeCat !== "全部" && activeCat !== cat) return;
+    let items = DATA.filter(d => d.cat === cat);
+    if (q) items = items.filter(d => (d.name + d.desc + d.use + (d.tag||"")).toLowerCase().includes(q));
+    if (items.length === 0) return;
+    shown += items.length;
+    main.innerHTML += `<div class="cat"><h2>${cat} <span class="count">${items.length}</span></h2><div class="grid">${items.map(d => card(d, false)).join("")}</div></div>`;
+  });
+
+  if (activeCat === "全部" || activeCat === "生成素材") {
+    let items = PLUGIN;
+    if (q) items = items.filter(d => (d.name + d.desc + d.use).toLowerCase().includes(q));
+    if (items.length > 0) {
+      shown += items.length;
+      main.innerHTML += `<div class="cat"><h2>生成素材 · 插件 Skill（部分精选）<span class="count">${items.length}</span></h2><div class="grid">${items.map(d => card(d, true)).join("")}</div></div>`;
+    }
+  }
+
+  if (shown === 0) main.innerHTML = `<div class="empty">没有找到匹配的 Skill，换个关键词试试 🤔</div>`;
+}
+
+document.getElementById("q").addEventListener("input", render);
+renderFilters();
+render();
+</script>
+</body>
+</html>
